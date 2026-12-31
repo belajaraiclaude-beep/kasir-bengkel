@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Verifikasi Struk</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;background:#F3F4F6;color:#1F2937;margin:0;padding:16px}main{max-width:420px;margin:24px auto;background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:20px}h1{font-size:18px;margin:0 0 12px}dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0}dd{margin:0;text-align:right;font-weight:600}.ok{color:#166534}.no{color:#991B1B}</style></head>
+<body><main id="m"><h1>Memeriksa struk…</h1></main>
+<script src="./js/config.js"></script>
+<script>
+(async () => {
+  const q = new URLSearchParams(location.search), m = document.getElementById('m');
+  const el = (t, s, c) => { const e = document.createElement(t); e.textContent = s; if (c) e.className = c; return e; };
+  try {
+    const r = await (await fetch(window.CONFIG.GAS_API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'verifikasi', payload: { n: q.get('n'), s: q.get('s') } }) })).json();
+    const d = r.data; m.textContent = '';
+    if (!r.success || !d.valid) return m.append(el('h1', '✖ Struk tidak dikenali', 'no'));
+    m.append(el('h1', d.status === 'Selesai' ? '✔ Struk asli' : '⚠ Struk asli, namun sudah ' + d.status, d.status === 'Selesai' ? 'ok' : 'no'));
+    const dl = document.createElement('dl');
+    [['Bengkel', d.bengkel], ['Nota', d.nota], ['Tanggal', d.tanggal], ['Plat', d.plat || '-'], ['Total', 'Rp ' + Number(d.total).toLocaleString('id-ID')], ['Status', d.status]].forEach(x => dl.append(el('dt', x[0]), el('dd', x[1])));
+    m.append(dl);
+  } catch (e) { m.textContent = ''; m.append(el('h1', 'Tidak dapat menghubungi server. Coba lagi.', 'no')); }
+})();
+</script></body></html>

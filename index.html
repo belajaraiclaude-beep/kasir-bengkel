@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1F5BB5">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Kasir Bengkel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./css/style.css">
+  <script>
+    // Terapkan tema SEBELUM render agar tidak berkedip
+    try { var t = localStorage.getItem('kb_theme'); if (!t) t = (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  </script>
+</head>
+<body>
+
+<!-- ===================== LOGIN & BUKA SHIFT ===================== -->
+<div id="login" class="hide">
+  <div class="login-wrap">
+    <form class="card login-card col" id="loginForm" autocomplete="on" style="gap:16px">
+      <div class="brand">
+        <div class="brand-mark" id="lgMark"></div>
+        <div><h1 style="font-size:20px;font-weight:700;line-height:1.2">Kasir Bengkel</h1><div class="sub md">Buka kasir &amp; sesi kerja</div></div>
+      </div>
+      <div id="lgErr" class="err-banner hide" role="alert"></div>
+      <div class="field"><label for="lgUser">Username</label>
+        <div class="inp-wrap"><span data-ic="user"></span><input class="inp" id="lgUser" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required></div></div>
+      <div class="field"><label for="lgPass">Kata sandi</label>
+        <div class="inp-wrap"><span data-ic="lock"></span><input class="inp" id="lgPass" name="password" type="password" autocomplete="current-password" required>
+        <button type="button" class="btn btn-ghost btn-icon btn-sm tail" id="lgEye" aria-label="Tampilkan kata sandi"><span data-ic="eye"></span></button></div></div>
+      <div class="field"><label for="lgFloat">Modal awal laci kas (opsional, jika membuka shift baru)</label>
+        <div class="inp-pre"><span>Rp</span><input class="inp" id="lgFloat" inputmode="numeric" value="500000"></div>
+        <div class="chips" id="lgChips">
+          <button type="button" class="chip" data-v="0">Rp 0</button><button type="button" class="chip" data-v="200000">200.000</button>
+          <button type="button" class="chip on" data-v="500000">500.000</button><button type="button" class="chip" data-v="1000000">1.000.000</button></div></div>
+      <button class="btn btn-primary btn-lg btn-block" id="lgBtn" type="submit"><span data-ic="logout"></span> Buka Shift &amp; Masuk</button>
+      <div class="row between sm muted"><span class="mono">v2.0.0</span><button type="button" class="btn btn-ghost btn-sm" id="lgTheme" aria-label="Ganti tema"><span data-ic="moon"></span> Tema</button></div>
+      <button type="button" class="btn btn-soft btn-block hide" data-act="pwa-install"><span data-ic="download"></span> Pasang Aplikasi</button>
+    </form>
+    <div class="card col" style="gap:12px;justify-content:center">
+      <h2 style="font-size:16px;font-weight:700">Status perangkat</h2>
+      <div class="status-chip"><span class="dot" id="lgDotNet"></span><span id="lgNet">Memeriksa koneksi…</span></div>
+      <div class="status-chip"><span class="dot" id="lgDotCam"></span><span id="lgCam">Pemindai kamera…</span></div>
+      <p class="sub md">Aplikasi dimuat sekali. Perpindahan menu berjalan di perangkat Anda (0 ms) dan data tersinkron di latar belakang.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== APLIKASI ===================== -->
+<div id="app" class="hide">
+  <aside class="sidebar" aria-label="Navigasi utama">
+    <div class="sb-brand"><div class="brand-mark" id="sbMark" style="width:36px;height:36px;border-radius:10px"></div><div><b id="sbName">Kasir Bengkel</b><small>MODUL POS · v2.0.0</small></div></div>
+    <nav class="navlist" id="navDesk"></nav>
+    <div class="side-foot">
+      <div class="shiftcard"><div class="row between sm" style="color:var(--sidebar-muted)"><span id="sfShift">SHIFT</span><span class="row" style="gap:6px"><span class="dot ok"></span> Online</span></div>
+        <div class="b" id="sfName" style="margin-top:4px"></div><div class="mono sm" style="color:var(--sidebar-muted)" id="sfRole"></div></div>
+      <button type="button" class="btn btn-soft btn-block hide" data-act="pwa-install"><span data-ic="download"></span> Pasang Aplikasi</button><button class="btn btn-exit btn-block" data-act="logout"><span data-ic="logout"></span> Tutup Shift / Keluar</button>
+    </div>
+  </aside>
+
+  <header class="topbar">
+    <div class="crumb"><span data-ic="store"></span><span id="tbBiz">Bengkel</span><span class="muted">/</span><b id="tbPage">Beranda</b></div>
+    <div class="grow"></div>
+    <span class="status-chip" id="chipNet"><span class="dot ok"></span><span>Online</span></span>
+    <span class="status-chip hide" id="chipSync"><span class="spin" style="width:12px;height:12px"></span><span id="chipSyncT">Menyinkron</span></span>
+    <span class="status-chip" id="chipCam"><span class="dot"></span><span>Pemindai</span></span>
+    <span class="status-chip"><span data-ic="clock" data-s="14"></span><span id="clock">--:--:--</span></span>
+    <span class="badge b-info" id="tbRole">ADMIN</span>
+    <button class="btn btn-icon btn-ghost" data-act="theme" aria-label="Ganti tema terang/gelap"><span data-ic="moon" id="themeIc"></span></button>
+    <div class="avatar" id="tbAvatar" title="Akun">A</div>
+  </header>
+
+  <header class="mhead">
+    <button class="btn btn-icon" id="mBack" data-act="back" aria-label="Kembali"><span data-ic="back"></span></button>
+    <button class="btn btn-icon" id="mMenu" data-act="drawer" aria-label="Buka menu"><span data-ic="menu"></span></button>
+    <h1 id="mTitle">Beranda</h1>
+    <span class="shift-pill hide" id="mShift">SHIFT AKTIF</span>
+    <span class="status-chip hide" id="mSync" style="background:rgba(255,255,255,.14);color:#fff;border-color:transparent;padding:4px 8px"><span class="spin" style="width:12px;height:12px"></span></span>
+    <button class="btn btn-icon" data-act="theme" aria-label="Ganti tema"><span data-ic="moon" id="themeIc2"></span></button>
+  </header>
+
+  <main id="main"><div class="inner">
+    <section class="page" id="pg-home"></section>
+    <section class="page" id="pg-kasir"></section>
+    <section class="page" id="pg-produk"></section>
+    <section class="page" id="pg-riwayat"></section>
+    <section class="page" id="pg-pelanggan"></section>
+    <section class="page" id="pg-mekanik"></section>
+    <section class="page" id="pg-pengeluaran"></section>
+    <section class="page" id="pg-laporan"></section>
+    <section class="page" id="pg-pengaturan"></section>
+    <section class="page" id="pg-keamanan"></section>
+    <section class="page" id="pg-notif"></section>
+  </div></main>
+
+  <nav class="bnav" id="bnav" aria-label="Navigasi bawah"></nav>
+  <div class="drawer-back" id="drawerBack" data-act="drawer-close"></div>
+  <aside class="drawer" id="drawer" aria-label="Menu">
+    <div class="sb-brand"><div class="brand-mark" id="dwMark" style="width:36px;height:36px;border-radius:10px"></div><div><b id="dwName">Kasir Bengkel</b><small id="dwUser"></small></div></div>
+    <nav class="navlist" id="navMob"></nav>
+    <div class="side-foot"><button type="button" class="btn btn-soft btn-block hide" data-act="pwa-install"><span data-ic="download"></span> Pasang Aplikasi</button><button class="btn btn-exit btn-block" data-act="logout"><span data-ic="logout"></span> Tutup Shift / Keluar</button></div>
+  </aside>
+</div>
+
+<div id="modals"></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<div id="printArea" aria-hidden="true"></div>
+<style id="printPage"></style>
+
+<script defer src="./js/config.js"></script>
+<script defer src="./js/api.js"></script>
+<script defer src="./js/app.js"></script>
+<script defer src="./js/pro.js"></script>
+<script defer src="./js/struk.js"></script>
+<script defer src="./js/notif.js"></script>
+</body>
+</html>
